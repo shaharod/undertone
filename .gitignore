@@ -1,0 +1,29 @@
+# Personal data: never commit
+data/*
+!data/README.md
+
+# Trained models
+models/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS / editors
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+
+# Xcode (later)
+ios/**/xcuserdata/
+ios/**/DerivedData/
+*.xcuserstate
+
+# Secrets (e.g. Apple MusicKit key)
+.env
+*.p8
+
+# Results that contain song names or raw history
+results/private/

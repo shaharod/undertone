@@ -1,0 +1,21 @@
+name: undertone
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # data
+      - pandas
+      - numpy
+      - pyarrow
+      # models
+      - scikit-learn
+      - gensim
+      - torch
+      # plots
+      - matplotlib
+      # notebooks
+      - jupyter
+      - ipykernel
+      - nbstripout
