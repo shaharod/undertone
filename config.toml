@@ -1,0 +1,11 @@
+# Undertone configuration
+# All paths are relative to the project root.
+
+[paths]
+raw = "data/raw"
+raw_me = "data/raw/me"
+raw_friends = "data/raw/others"
+processed = "data/processed"
+models = "models"
+results = "results"
+results_private = "results/private"
