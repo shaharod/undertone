@@ -4,7 +4,7 @@
 [paths]
 raw = "data/raw"
 raw_me = "data/raw/me"
-raw_friends = "data/raw/others"
+raw_others = "data/raw/others"
 processed = "data/processed"
 models = "models"
 results = "results"
