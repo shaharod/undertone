@@ -61,6 +61,11 @@ data/raw/me/
 - **Why shuffle data is valuable:** on shuffle the song was picked at random, so his keep/skip reaction is a clean signal of whether it fit at that moment (close to a natural experiment).
 - **The product goal this serves:** he wants library shuffle to react to him: after a skip, pick the next song smartly instead of at random.
 
+**From `02_events` (2026-12-08), for building listens in `04_listens`:**
+- **Build listens from `PLAY_END` rows.** `PLAY_START` rows only exist from late 2022, while END rows carry start position, play duration and end reason. One song play can produce several END rows (pause/resume, scrub), which merge into one listen. The median END row lasts 3.4 s (mostly quick skips).
+- **`Play Duration Milliseconds` is end − start position, not time listened.** It is negative for backward scrubs (2,073 rows, mostly `SCRUB_END` back to 0 = restarting the song, a replay signal) and slightly longer than the song at natural ends (rounding; cap at song length).
+- **`Album Name` is on END rows** (18 missing of 160k) but missing on 94% of START rows, so song + album from END rows can be used to match plays to library songs.
+
 ## The data layers (decided 2026-12-08)
 
 Four tables, each built from the one before, saved in `data/processed/` (rebuildable from raw):
