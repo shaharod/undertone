@@ -5,6 +5,8 @@
 raw = "data/raw"
 raw_me = "data/raw/me"
 raw_others = "data/raw/others"
+selected_me = "data/raw/me/selected"
+play_activity_me = "data/raw/me/selected/play_activity"
 processed = "data/processed"
 models = "models"
 results = "results"
