@@ -7,6 +7,19 @@ the pattern behind what I keep, skip, search and replay, to choose what plays ne
 Full project context (idea, decisions, modeling plan, roadmap):
 @docs/undertone-project-context.md
 
+## Roadmap
+
+| Phase | Goal | Plan |
+|---|---|---|
+| 0. Setup & data | Repo, env, config, Apple export | ✅ done (see context doc) |
+| 1. Prove the idea | Python only: does learning from behavior work? | @docs/phase-1-plan.md ← **current** |
+| 2. Basic player | MusicKit playback, event logging, queue | not written yet |
+| 3. Real-time model | Model in the app, session state | not written yet |
+| 4. Polish & later | Core ML, song knowledge, publish | not written yet |
+
+Current work: Phase 1, Step 2 (`notebooks/02_events.ipynb`).
+The "How to work with the user" section in the Phase 1 plan applies to every session.
+
 ## How to work with me
 
 - I want to understand and build this myself. Explain and guide; don't write
