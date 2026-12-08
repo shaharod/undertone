@@ -33,10 +33,11 @@ The "How to work with the user" section in the Phase 1 plan applies to every ses
 ## Project rules
 
 - Never read, print or commit anything under `data/`. It contains personal
-  listening history (mine and friends'). It must stay local and gitignored.
+  listening history (mine and others'). It must stay local and gitignored.
 - `data/raw/` is read-only. Never modify original exports.
 - Code that works in a notebook moves into `src/undertone/` to be reused.
-- Evaluation always splits by time (train on older data, test on newer), never randomly.
+- Evaluation never splits randomly. Within a person, split by time (train on older
+  data, test on newer). Across people, split by person (leave-one-user-out).
 - I prefer VS Code. Only suggest Xcode when it's actually needed.
 
 ## Layout
