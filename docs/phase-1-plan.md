@@ -23,6 +23,12 @@ He wants to understand the project and own the important parts.
   - Open: he doubted the plays-per-year values; the check (top songs, total plays) wasn't finished.
 - **Apple privacy export arrived** (2026-12-02), unzipped and organized (see Data layout).
 - **Not done from Step 1:** Notion "Song metadata" research questions; iTunes Search API matching (may be mostly unnecessary, see Findings).
+- **Step 2, `02_events` done (2026-12-08):** `data/processed/play_events.parquet`, 257,091 events × 28 columns (audio catalog songs, from 2021-01-01, identifying columns dropped, UTC + local start time). All decisions (D1-D5) are recorded in the notebook's markdown cells. Merged to `main`.
+- **Step 2, `03_songs` in progress (branch `feat/songs`, 2026-12-09):** skeleton notebook loads Library Tracks + Daily Tracks and shows the evidence below. **Open decision, waiting for him:**
+  - **Catalog IDs are not stable over time.** Apple re-points a library song to another release, so the same song has several IDs across the years (Nothing Else Matters: one ID 2019-2024, another from 2025; Royals: 6 IDs). The Daily Tracks log has the ID of the day; Library Tracks has only today's ID. So the catalog ID can't be the song key.
+  - **The Library Tracks file is a Nov 2026 snapshot.** Its "in library", catalog ID, lifetime play/skip counts and last-played dates describe today, not the replayed day (future leakage, and wrong for old plays). He leans towards not using it.
+  - **Proposal (not yet approved):** build the songs table from the **play history** (Daily Tracks: catalog IDs + "Artist - Title"; Play Activity: song + album names), one row per song with **song key = lowercase artist + title**, plus a catalog ID → song mapping table. Every played song is included. Library Tracks not used for the song list or counts; static facts (genre, year) later from one source for all songs (iTunes lookup by catalog ID). Before deciding, look at `library_activity/` + its guide: it may log when songs were added/removed (a time-aware "in library", and adding is itself a signal).
+  - Raw counts so far (by catalog ID, so understated for the library): 6,627 different IDs played since 2021; 1,606 match today's library IDs (87.5% of plays).
 
 ## Data layout
 
@@ -44,7 +50,7 @@ data/raw/me/
     └── recent_impressions/  recently_played_containers/  recently_played_tracks/
 ```
 
-`raw/` is read-only. `config.toml` still needs paths for `selected/` and its subfolders. Use the same `selected/` layout for `data/raw/others/<name>/` later.
+`raw/` is read-only. `config.toml` has paths for `selected/` (`selected_me`) and the subfolders used so far (`play_activity_me`, `library_tracks_me`, `daily_tracks_me`); add others when a notebook needs them. Use the same `selected/` layout for `data/raw/others/<name>/` later.
 
 ## Findings about the export
 
