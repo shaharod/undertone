@@ -32,9 +32,10 @@ The "How to work with the user" section in the Phase 1 plan applies to every ses
 
 ## Project rules
 
-- Never read, print or commit anything under `data/`. It contains personal
-  listening history (mine and others'). It must stay local and gitignored.
-- `data/raw/` is read-only. Never modify original exports.
+- `data/` contains personal listening history (mine and others'). It may be read
+  and processed locally, but never committed, pushed, or shared outside this machine.
+- `data/raw/` is strictly read-only: read it, never modify, move, rename or delete
+  anything in it. All outputs go to `data/processed/` (rebuildable from raw).
 - Code that works in a notebook moves into `src/undertone/` to be reused.
 - Evaluation never splits randomly. Within a person, split by time (train on older
   data, test on newer). Across people, split by person (leave-one-user-out).
