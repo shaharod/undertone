@@ -17,7 +17,7 @@ Full project context (idea, decisions, modeling plan, roadmap):
 | 3. Real-time model | Model in the app, session state | not written yet |
 | 4. Polish & later | Core ML, song knowledge, publish | not written yet |
 
-Current work: Phase 1, Step 2 (`notebooks/03_songs.ipynb`, branch `feat/songs`). See "Progress so far" in the Phase 1 plan for the open decision.
+Current work: Phase 1, Step 2. `03_songs` is done (branch `feat/songs`); next is `04_listens`. See "Progress so far" in the Phase 1 plan.
 The "How to work with the user" section in the Phase 1 plan applies to every session.
 
 ## How to work with me

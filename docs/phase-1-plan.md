@@ -1,6 +1,6 @@
 # Undertone: Phase 1 Plan (Prove the idea)
 
-Written 2026-11-25, updated 2026-12-08 with progress and decisions. See `undertone-project-context.md` for the full project context.
+Written 2026-11-25, updated 2026-12-09 with progress and decisions. See `undertone-project-context.md` for the full project context.
 
 **Goal:** find out, in Python only, whether learning the listener from behavior actually works, before writing any app code. Work happens in notebooks (`notebooks/`, numbered); code that works moves into `src/undertone/`. Paths come from `config.toml` via `undertone.config.PATHS` (notebooks add `../src` to `sys.path` first).
 
@@ -24,11 +24,13 @@ He wants to understand the project and own the important parts.
 - **Apple privacy export arrived** (2026-12-02), unzipped and organized (see Data layout).
 - **Not done from Step 1:** Notion "Song metadata" research questions; iTunes Search API matching (may be mostly unnecessary, see Findings).
 - **Step 2, `02_events` done (2026-12-08):** `data/processed/play_events.parquet`, 257,091 events × 28 columns (audio catalog songs, from 2021-01-01, identifying columns dropped, UTC + local start time). All decisions (D1-D5) are recorded in the notebook's markdown cells. Merged to `main`.
-- **Step 2, `03_songs` in progress (branch `feat/songs`, 2026-12-09):** skeleton notebook loads Library Tracks + Daily Tracks and shows the evidence below. **Open decision, waiting for him:**
-  - **Catalog IDs are not stable over time.** Apple re-points a library song to another release, so the same song has several IDs across the years (Nothing Else Matters: one ID 2019-2024, another from 2025; Royals: 6 IDs). The Daily Tracks log has the ID of the day; Library Tracks has only today's ID. So the catalog ID can't be the song key.
-  - **The Library Tracks file is a Nov 2026 snapshot.** Its "in library", catalog ID, lifetime play/skip counts and last-played dates describe today, not the replayed day (future leakage, and wrong for old plays). He leans towards not using it.
-  - **Proposal (not yet approved):** build the songs table from the **play history** (Daily Tracks: catalog IDs + "Artist - Title"; Play Activity: song + album names), one row per song with **song key = lowercase artist + title**, plus a catalog ID → song mapping table. Every played song is included. Library Tracks not used for the song list or counts; static facts (genre, year) later from one source for all songs (iTunes lookup by catalog ID). Before deciding, look at `library_activity/` + its guide: it may log when songs were added/removed (a time-aware "in library", and adding is itself a signal).
-  - Raw counts so far (by catalog ID, so understated for the library): 6,627 different IDs played since 2021; 1,606 match today's library IDs (87.5% of plays).
+- **Step 2, `03_songs` done (branch `feat/songs`, 2026-12-09):** `data/processed/songs.parquet` (6,023 songs: 1,775 library songs, 327 of them since deleted, + 4,248 never in the library) and `song_catalog_ids.parquet` (6,907 catalog IDs → `song_id`). 93.7% of plays since 2021 link to library songs. Decisions S1-S6 are recorded in the notebook's markdown cells:
+  - **S1 song key:** catalog IDs are not stable (Apple re-points a library song to another release: Nothing Else Matters changed ID in 2025, Royals has 6 IDs), so library songs are keyed by the library's own `Track Identifier` (`lib:<id>`), songs never in the library by catalog ID (`cat:<id>`).
+  - **S2:** Library Tracks (a Nov 2026 snapshot) gives only static descriptions (artist, title, album, genre, year, duration); its lifetime counts, last-played dates and current IDs are not used (future leakage).
+  - **S3:** library items that share a name, a catalog ID (ever) or a Daily Tracks name merge into one song (1,865 items → 1,775 songs).
+  - **S4:** music videos and the 15 own uploaded files (no catalog ID) are dropped; Daily Tracks VIDEO rows too.
+  - **S5:** deleted songs are kept, with `added_at` / `deleted_at` from Library Activity (removing a song is a signal).
+  - **S6:** other editions count for the library song on an exact "artist - title" match (341 catalog IDs); live/acoustic/remix titles stay separate.
 
 ## Data layout
 
@@ -50,7 +52,7 @@ data/raw/me/
     └── recent_impressions/  recently_played_containers/  recently_played_tracks/
 ```
 
-`raw/` is read-only. `config.toml` has paths for `selected/` (`selected_me`) and the subfolders used so far (`play_activity_me`, `library_tracks_me`, `daily_tracks_me`); add others when a notebook needs them. Use the same `selected/` layout for `data/raw/others/<name>/` later.
+`raw/` is read-only. `config.toml` has paths for `selected/` (`selected_me`) and the subfolders used so far (`play_activity_me`, `library_tracks_me`, `daily_tracks_me`, `library_activity_me`); add others when a notebook needs them. Use the same `selected/` layout for `data/raw/others/<name>/` later.
 
 ## Findings about the export
 
@@ -63,6 +65,8 @@ data/raw/me/
 - **No "start reason" column.** Infer it from the previous event's end reason: natural end / skipped forwards → next song picked by shuffle/queue; `MANUALLY_SELECTED_PLAYBACK_OF_A_DIFF_ITEM` → next song was his choice. Confirm with `Feature Name` (search), `Start Position In Milliseconds` (>0 = resumed), `Siri Request`. Only valid when the previous event was just before (same session).
 - **Library Tracks JSON** replaces the XML: 1,885 songs (XML had 1,497; includes playlist-only and probably removed songs), with artist, genre, play/skip counts, and `Apple Music Track Identifier` (catalog ID), which can replace most iTunes Search API matching.
 - **Play History Daily Tracks:** 162,910 rows, one per song per day (hours, play/skip count, duration, catalog ID, "Artist - Title"). Already aggregated, so no order or exact times. Uses: **bridge** from Play Activity song names to catalog IDs / artists, and a **sanity check** for the listens table.
+- **Library Activity** (`library_activity/`, 4,977 transactions 2019-2026; the guide documents almost nothing, meanings inferred): every add, delete and catalog ID re-point per library item, with dates, plus playlist changes and 137 like/favorite changes (unused so far: possible playlist-membership table and timestamped likes later). Library Tracks keeps deleted items (1,885 = 1,496 current + 389 deleted, matching the XML's 1,497).
+- **Daily Tracks names differ from Library Tracks names** for a third of library songs (Hebrew vs. English artist names, "(Edit)"), so name matching uses both.
 - **CarPlay history:** 336 daily summaries, not per song. Can mark which days were drives.
 - **Why shuffle data is valuable:** on shuffle the song was picked at random, so his keep/skip reaction is a clean signal of whether it fit at that moment (close to a natural experiment).
 - **The product goal this serves:** he wants library shuffle to react to him: after a skip, pick the next song smartly instead of at random.
@@ -79,7 +83,7 @@ Four tables, each built from the one before, saved in `data/processed/` (rebuild
 | Table | One row = | Built from | File |
 |---|---|---|---|
 | **Events** | one thing Apple logged | `play_activity/`, cleaned: identifying columns dropped, song events only, sorted by time | `play_events.parquet` |
-| **Songs** | one song in the library | `library_tracks/` (+ daily tracks for linking) | `songs.parquet` |
+| **Songs** | one song (library or not) | `library_activity/` (keys, add/delete dates, ID history) + `library_tracks/` (descriptions) + daily tracks (songs outside the library, names) | `songs.parquet` + `song_catalog_ids.parquet` |
 | **Listens** | one time a song played: start, start reason, time listened, end reason, label (kept / instant skip / late skip), context (shuffle, source, container) | events grouped per listen, linked to songs | `listens.parquet` |
 | **Sessions** | one listening stretch (e.g. a drive) | listens cut at long gaps; `session_id` on listens + a summary table | `sessions.parquet` |
 
@@ -98,8 +102,8 @@ Planned notebooks: `02_events`, `03_songs`, `04_listens`, `05_sessions`. Each bu
 - `02_events`: load Play Activity (only needed columns), check how START/END pair up, go through End Reason values (guide PDF in `selected/play_activity/`).
 - Plot time-before-skip (seconds and fraction of song length), propose kept / instant skip / late skip thresholds. **He decides the thresholds.**
 - Drop identifying columns, save `play_events.parquet`.
-- `03_songs`: build the songs table from Library Tracks.
-- `04_listens`: group events into listens, add start reason and labels, link to songs (via daily tracks), check against daily tracks counts.
+- ✅ `03_songs`: build the songs table (see Progress so far).
+- `04_listens`: group events into listens, add start reason and labels, link to songs (via `song_catalog_ids.parquet`), check against daily tracks counts.
 
 ## Step 3: Sessions
 
