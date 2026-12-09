@@ -17,7 +17,7 @@ He wants to understand the project and own the important parts.
 ## Progress so far
 
 - **Phase 0 done:** private GitHub repo, conda env `undertone` (Python 3.12), paths config, Xcode.
-- **Step 1 (partly done):** `notebooks/01_library_exploration.ipynb` on branch `exp/library-exploration`.
+- **Step 1 (partly done):** `notebooks/01_library_exploration.ipynb` (merged to `main`; branch deleted, start a new branch for the open checks).
   - Library XML: 1,497 songs. Median song: 14 plays, 30 skips. He listens mostly on shuffle over his whole library and skips a lot.
   - XML counts are lifetime totals since each song's `Date Added`; added per-year rates.
   - Open: he doubted the plays-per-year values; the check (top songs, total plays) wasn't finished.
